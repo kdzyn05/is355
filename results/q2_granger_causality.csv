@@ -1,0 +1,5 @@
+Cause,Effect,Lag1_Pval,Lag2_Pval,Lag3_Pval,Significant_5pct
+d_borrow_apy,net_borrow_flow,0.0,0.0,0.0,Có
+d_supply_apy,net_supply_flow,0.1672,0.1079,0.1687,Không
+net_borrow_flow,d_borrow_apy,0.4214,0.4179,0.0978,Không
+net_supply_flow,d_supply_apy,0.6238,0.2786,0.0519,Không

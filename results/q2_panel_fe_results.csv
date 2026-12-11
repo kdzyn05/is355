@@ -1,0 +1,13 @@
+Model,Variable,Coef,P_Value
+Borrow Flow (FE),borrow_apy_l1,-0.1512,0.0
+Borrow Flow (FE),d_borrow_apy_l1,-0.0578,0.0
+Borrow Flow (FE),is_stress,-0.6013,0.0094
+Borrow Flow (FE),borrow_x_stress,0.1424,0.0
+Supply Flow (FE),supply_apy_l1,0.0832,0.8133
+Supply Flow (FE),reward_apy_l1,-0.0495,0.3643
+Supply Flow (FE),supply_x_stable,0.0021,0.9953
+Supply Flow (FE),is_stress,-0.6501,0.0698
+Supply Flow (FE),supply_x_stress,0.0233,0.5669
+Supply Flow (FE),apy_spread_l1,0.0289,0.7798
+Whale Supply (FE),supply_apy_l1,0.1825,0.0449
+Retail Supply (FE),supply_apy_l1,0.0268,0.0896

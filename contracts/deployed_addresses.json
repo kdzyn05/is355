@@ -1,0 +1,5 @@
+{
+  "network": "Sepolia",
+  "MockUSDC": "0x525afd87f0e95bdc81a7a284aa5f1e39efe625ef",
+  "AdaptiveLendingPool": "0xd8dfd5e532e20f3e0309aa0aa61372a88dd3728b"
+}

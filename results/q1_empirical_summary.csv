@@ -1,0 +1,5 @@
+Protocol,Asset,So_Quan_Sat,Util_Mean (%),MAE_vs_U80 (%),RMSE_vs_U80 (%),Ty_Le_U_Tren_95 (%),Borrow_APY_Mean (%),Borrow_APY_Vol (%),Borrow_APY_Max (%),Max_Rate_Jump (%),Supply_APY_Mean (%),Avg_Avail_Liquidity_M_USD
+Aave V3,USDC,1404,83.5,8.69,10.09,1.07,6.09,3.71,63.03,59.56,4.68,370.32
+Aave V3,WETH,1401,79.54,8.34,10.93,1.43,2.73,0.73,8.35,6.09,1.83,676.86
+Compound V3,USDC,1523,83.08,10.89,12.61,6.43,5.76,3.08,26.53,20.77,4.52,58.05
+Morpho,WETH,280,48.97,31.03,31.56,0.0,4.42,1.16,12.91,8.28,2.18,4.25

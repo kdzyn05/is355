@@ -1,0 +1,8 @@
+Model,MAE_U (%),RMSE_U (%),Gio_Ngoai_Muc_Tieu (h),Avail_Liq_Mean (M$),So_Gio_U_Tren_95 (h),Withdrawal_Shortage (M$),Borrow_Rate_Mean (%),Borrow_Rate_Vol (%),Borrow_Rate_Max (%),Max_Rate_Jump (%),Recovery_After_Shock_Avg (h),Capital_Efficiency (%),Protocol_Revenue (k$),Supplier_Yield (%),Borrower_Cost (%)
+Aave_Kinked,2.23,3.9,54,14.75,22,0.0,11.8,10.88,67.37,16.4,2.5,81.35,62.88,8.99,11.8
+Compound_Jump,2.77,4.74,64,13.82,27,0.0,11.37,9.04,49.88,11.08,4.0,82.02,58.86,8.74,11.37
+Fixed_Optimal_U,3.73,6.13,211,12.75,49,11.018,11.16,7.55,35.25,7.04,13.0,83.17,57.21,8.71,11.16
+Morpho_AdaptiveCurve,9.67,13.85,374,18.62,24,3.53,12.47,12.45,78.6,25.94,1.0,74.06,55.94,8.89,12.47
+PID_Controller,1.35,3.28,55,15.38,10,0.0,11.59,11.71,93.93,6.0,7.0,80.09,58.43,8.54,11.59
+RLS_Adaptive,1.38,3.58,38,15.43,9,0.0,11.51,11.85,95.0,6.5,2.5,79.86,56.95,8.38,11.51
+RL_RiskAware_QL,5.12,10.94,175,16.83,13,0.0,11.83,14.13,87.5,6.5,30.5,77.18,53.83,8.29,11.83

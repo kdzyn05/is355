@@ -1,0 +1,13 @@
+.env
+*.pem
+*.key
+private_key*
+
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.streamlit/secrets.toml
+
+.DS_Store
+Thumbs.db
