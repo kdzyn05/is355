@@ -2,6 +2,8 @@ import os
 import json
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 os.makedirs("results", exist_ok=True)
@@ -352,6 +354,7 @@ hours = np.arange(T_HOURS)
 plot_models = [
     ("Aave_Kinked", "--", 1.5, "#7f8c8d"),
     ("Compound_Jump", "--", 1.5, "#e67e22"),
+    ("Fixed_Optimal_U", ":", 1.8, "#8e6e53"),
     ("Morpho_AdaptiveCurve", "-.", 1.7, "#3498db"),
     ("PID_Controller", "-", 2.2, "#2ecc71"),
     ("RLS_Adaptive", "-", 2.0, "#9b59b6"),
