@@ -1,15 +1,41 @@
-Kich_ban,Mo_hinh,MAE_U (%),Gio_U_tren_95
-Goc,Aave,2.44,20.8
-Goc,PID,1.2,5.23
-Goc,RLS,1.2,5.08
-Thanh phan,RLS_khong_cap_nhat,1.21,5.39
-Thanh phan,PID_bo_ki_kd,2.51,27.37
-Nguoi vay kem co gian (0.06),Aave,2.57,24.27
-Nguoi vay kem co gian (0.06),PID,1.88,19.37
-Nguoi vay kem co gian (0.06),RLS,2.77,18.43
-Dong von yeu di 3 lan,Aave,3.34,51.82
-Dong von yeu di 3 lan,PID,3.57,49.74
-Dong von yeu di 3 lan,RLS,4.92,49.64
-Khong hoang loan,Aave,2.15,0.0
-Khong hoang loan,PID,1.0,0.06
-Khong hoang loan,RLS,0.92,0.23
+Kich_ban,Mo_hinh,MAE_U (%),Gio_U_tren_95,Thieu_hut_rut_von (M$),Buoc_nhay_max (%),Doanh_thu (k$)
+Goc,Aave,2.44,20.8,0.0,14.46,62.87
+Goc,Compound,3.02,27.76,0.02,9.81,59.0
+Goc,Morpho,9.53,62.51,30.13,8.63,63.51
+Goc,PID,1.2,5.23,0.0,6.0,58.2
+Goc,RLS,1.2,5.08,0.0,6.5,56.65
+Goc,QLearning,5.07,10.65,0.12,6.5,53.08
+Thanh phan,RLS_khong_cap_nhat,1.21,5.39,0.0,6.5,57.74
+Thanh phan,PID_bo_ki_kd,2.51,27.37,0.0,6.0,64.09
+Cung gioi han 6%/gio,Aave_cap6,2.56,26.73,0.0,6.0,62.67
+Cung gioi han 6%/gio,Compound_cap6,3.03,28.34,0.02,6.0,58.62
+Do co gian theo Q2,Aave,4.93,79.73,42.7,13.38,113.16
+Do co gian theo Q2,Compound,6.05,97.53,44.3,9.35,103.82
+Do co gian theo Q2,Morpho,9.74,144.77,47.65,11.88,89.74
+Do co gian theo Q2,PID,5.16,67.91,42.51,6.0,118.16
+Do co gian theo Q2,RLS,5.99,68.74,42.29,6.5,120.46
+Do co gian theo Q2,QLearning,6.6,68.26,43.5,6.5,115.68
+Do co gian x0.5,Aave,3.15,44.75,6.99,14.23,69.64
+Do co gian x0.5,Compound,3.63,51.9,19.78,9.11,67.51
+Do co gian x0.5,Morpho,9.04,69.07,39.67,8.94,64.06
+Do co gian x0.5,PID,3.12,29.25,0.3,6.0,68.97
+Do co gian x0.5,RLS,3.44,29.21,0.29,6.5,67.54
+Do co gian x0.5,QLearning,15.17,45.31,5.67,6.5,62.19
+Do co gian x0.2,Aave,3.61,57.76,31.48,12.71,87.07
+Do co gian x0.2,Compound,4.21,63.96,36.49,8.97,79.3
+Do co gian x0.2,Morpho,8.94,90.05,45.1,9.68,69.5
+Do co gian x0.2,PID,4.17,54.43,28.55,6.0,92.92
+Do co gian x0.2,RLS,4.66,54.57,28.85,6.5,93.02
+Do co gian x0.2,QLearning,9.2,56.07,31.52,6.5,88.3
+Nguoi vay kem co gian khi U>90,Aave,2.57,24.27,0.0,14.39,69.08
+Nguoi vay kem co gian khi U>90,Compound,3.11,30.11,0.02,9.99,61.35
+Nguoi vay kem co gian khi U>90,Morpho,9.58,71.38,31.94,8.45,67.96
+Nguoi vay kem co gian khi U>90,PID,1.89,19.37,0.0,6.0,70.49
+Nguoi vay kem co gian khi U>90,RLS,2.77,18.43,0.0,6.5,67.27
+Nguoi vay kem co gian khi U>90,QLearning,7.17,29.35,0.33,6.5,70.37
+Khong hoang loan,Aave,2.15,0.0,0.0,14.35,59.63
+Khong hoang loan,Compound,2.73,0.03,0.0,9.81,61.06
+Khong hoang loan,Morpho,8.94,57.95,3.58,8.91,68.36
+Khong hoang loan,PID,1.0,0.06,0.0,6.0,57.58
+Khong hoang loan,RLS,0.92,0.23,0.0,6.5,56.52
+Khong hoang loan,QLearning,2.22,3.69,0.0,6.5,57.09
