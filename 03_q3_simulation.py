@@ -9,31 +9,36 @@ import matplotlib.pyplot as plt
 os.makedirs("results", exist_ok=True)
 
 # ==============================================================================
-# 1. MÔI TRƯỜNG STRESS MARKET HIỆU CHỈNH THEO KẾT QUẢ THỰC NGHIỆM CÂU HỎI 2
+# 1. MÔI TRƯỜNG STRESS MARKET GIẢ LẬP (hệ số hành vi là GIẢ ĐỊNH, xem q3_sensitivity.py)
 # ==============================================================================
 T_HOURS = 720
 U_STAR = 0.80
 TARGET_LOW, TARGET_HIGH = 0.75, 0.85
 RESERVE_FACTOR = 0.10
 DT_YEAR = 1.0 / 8760.0
+K_SUP, K_BOR = 7.5, 6.5   # độ nhạy cung / cầu theo lãi suất (giả định)
+N_TEST = 100              # số kịch bản kiểm thử (seed 1..100)
 
 
-def generate_market_scenario(seed=42, T=T_HOURS):
+def generate_market_scenario(seed=42, T=T_HOURS, jitter=False):
     rng = np.random.default_rng(seed)
     sup_shock = rng.normal(0.0, 0.22, size=T)
     bor_shock = rng.normal(0.0, 0.20, size=T)
 
-    # Mặt bằng lãi suất cân bằng bên ngoài (regime shift: tăng từ 6% lên 14% ở nửa sau)
+    # jitter=True (chỉ dùng khi huấn luyện): dời ngẫu nhiên thời điểm sốc để agent không học thuộc lịch sốc
+    d1, d2, d3 = (rng.integers(-60, 61, size=3) if jitter else (0, 0, 0))
+
+    # Mặt bằng lãi suất cân bằng bên ngoài (regime shift 6% -> 14%)
     r_bor_eq = np.full(T, 0.06)
-    r_bor_eq[300:580] = 0.14
+    r_bor_eq[300 + d3:580 + d3] = 0.14
 
-    # Cú sốc 1 (Giờ 120 - 150): Bank Run - Rút thanh khoản ồ ạt (tương tự sự cố Curve 07/2023)
-    sup_shock[120:150] -= 2.15
-    bor_shock[120:150] += 0.25
+    # Cú sốc 1: Bank Run
+    sup_shock[120 + d1:150 + d1] -= 2.15
+    bor_shock[120 + d1:150 + d1] += 0.25
 
-    # Cú sốc 2 (Giờ 420 - 450): Speculative Borrow Surge trong môi trường lãi suất cao
-    bor_shock[420:450] += 2.25
-    sup_shock[420:450] -= 0.75
+    # Cú sốc 2: Borrow Surge
+    bor_shock[420 + d2:450 + d2] += 2.25
+    sup_shock[420 + d2:450 + d2] -= 0.75
     return sup_shock, bor_shock, r_bor_eq
 
 
@@ -47,8 +52,8 @@ def market_step(supply, borrow, r_borrow, sup_shock_t, bor_shock_t, r_bor_eq_t):
     sup_panic = 0.35 if u > 0.90 else 1.0
     bor_inelastic = 0.55 if u > 0.90 else 1.0
 
-    endog_sup_flow = sup_panic * 7.5 * (r_supply - r_sup_eq_t)
-    endog_bor_flow = bor_inelastic * (-6.5) * (r_borrow - r_bor_eq_t)
+    endog_sup_flow = sup_panic * K_SUP * (r_supply - r_sup_eq_t)
+    endog_bor_flow = bor_inelastic * (-K_BOR) * (r_borrow - r_bor_eq_t)
 
     desired_d_supply = endog_sup_flow + sup_shock_t
     desired_d_borrow = endog_bor_flow + bor_shock_t
@@ -93,16 +98,19 @@ def irm_fixed_optimal(u):
 
 
 class MorphoAdaptiveCurveIRM:
-    """Mô phỏng cơ chế AdaptiveCurveIRM của Morpho Blue."""
-    def __init__(self, r_target_init=0.06, speed=1.40):
+    """AdaptiveCurveIRM theo tài liệu Morpho: target 90%, steepness 4, tốc độ 50/năm.
+    Rời rạc hoá theo giờ; lãi ban đầu 6% để cùng điểm xuất phát với các mô hình khác."""
+    def __init__(self, target=0.90, r_target_init=0.06, speed_per_year=50.0):
+        self.target = target
         self.r_target = r_target_init
-        self.speed = speed
+        self.speed = speed_per_year
 
     def step(self, u):
-        err = (u - U_STAR) / (1.0 - U_STAR) if u > U_STAR else (u - U_STAR) / U_STAR
-        self.r_target = float(np.clip(self.r_target * np.exp(self.speed * err / 24.0), 0.01, 0.80))
-        curve_mult = (1.0 + 3.0 * err) if u > U_STAR else (1.0 + 0.75 * err)
-        return float(np.clip(self.r_target * curve_mult, 0.01, 1.20))
+        t = self.target
+        err = (u - t) / (1.0 - t) if u > t else (u - t) / t
+        self.r_target = float(np.clip(self.r_target * np.exp(self.speed * err * DT_YEAR), 0.001, 2.0))
+        mult = (1.0 + 3.0 * err) if err > 0 else (1.0 + 0.75 * err)
+        return float(self.r_target * mult)
 
 
 class PIDControllerIRM:
@@ -164,7 +172,7 @@ class RLSAdaptiveIRM:
 
 
 class RiskAwareRLIRM:
-    """Offline Risk-Aware Q-Learning (Delta-Action + Safety Shield) tránh dao động răng cưa."""
+    """Risk-Aware Q-Learning huấn luyện trong mô phỏng (Delta-Action + Safety Shield) tránh dao động răng cưa."""
     def __init__(self):
         # Hành động là mức điều chỉnh lãi suất Δr mỗi giờ -> mượt và thích nghi được mọi regime shift
         self.actions = np.array([-0.035, -0.015, -0.005, 0.0, 0.005, 0.015, 0.035, 0.065])
@@ -186,15 +194,15 @@ class RiskAwareRLIRM:
             return [0, 1, 2, 3]
         return list(range(len(self.actions)))
 
-    def train_offline(self, episodes=250):
+    def train(self, episodes=250):
         rng = np.random.default_rng(2026)
         alpha, gamma = 0.12, 0.92
         for ep in range(episodes):
             eps = max(0.04, 0.50 * (0.985 ** ep))
-            s_shk, b_shk, r_eq = generate_market_scenario(seed=100 + ep, T=480)
+            s_shk, b_shk, r_eq = generate_market_scenario(seed=1000 + ep, T=T_HOURS, jitter=True)
             S, B = 100.0, 80.0
             prev_u, prev_r = 0.80, 0.06
-            for t in range(480):
+            for t in range(T_HOURS):
                 u = B / S
                 state = self._get_state(u, u - prev_u)
                 valid_a = self._valid_action_indices(u)
@@ -299,50 +307,65 @@ def run_simulation(model_name, controller, sup_shock, bor_shock, r_bor_eq):
     return metrics, u_arr, rb_arr
 
 
-print("Đang huấn luyện Offline Risk-Aware RL Agent (250 stress episodes)...")
+print("Đang huấn luyện Q-Learning (250 episodes)...")
 rl_agent = RiskAwareRLIRM()
-rl_agent.train_offline(episodes=250)
-rl_agent.reset_eval()
+rl_agent.train(episodes=250)
 
-sup_shock, bor_shock, r_bor_eq = generate_market_scenario(seed=42, T=T_HOURS)
 
-models = [
-    ("Aave_Kinked", irm_aave_kinked),
-    ("Compound_Jump", irm_compound_jump),
-    ("Fixed_Optimal_U", irm_fixed_optimal),
-    ("Morpho_AdaptiveCurve", MorphoAdaptiveCurveIRM()),
-    ("PID_Controller", PIDControllerIRM()),
-    ("RLS_Adaptive", RLSAdaptiveIRM()),
-    ("RL_RiskAware_QL", rl_agent),
-]
+def fresh_rl():
+    rl_agent.reset_eval()
+    return rl_agent
 
-all_metrics = []
-trajectories_u = {}
-trajectories_r = {}
 
-for name, ctrl in models:
-    m, u_arr, rb_arr = run_simulation(name, ctrl, sup_shock, bor_shock, r_bor_eq)
-    all_metrics.append(m)
-    trajectories_u[name] = u_arr * 100.0
-    trajectories_r[name] = rb_arr
+MODELS = {
+    "Aave_Kinked": lambda: irm_aave_kinked,
+    "Compound_Jump": lambda: irm_compound_jump,
+    "Fixed_Optimal_U": lambda: irm_fixed_optimal,
+    "Morpho_AdaptiveCurve": MorphoAdaptiveCurveIRM,          # tham số thật, target 90%
+    "Morpho_target80": lambda: MorphoAdaptiveCurveIRM(0.80),  # cùng target với các mô hình khác
+    "PID_Controller": PIDControllerIRM,
+    "RLS_Adaptive": RLSAdaptiveIRM,
+    "QLearning_Sim": fresh_rl,
+}
 
-res_df = pd.DataFrame(all_metrics)
+
+def evaluate(models, n=N_TEST):
+    """Trung bình chỉ số trên n kịch bản; mỗi kịch bản dùng controller mới."""
+    rows = []
+    for name, make in models.items():
+        res = pd.DataFrame([run_simulation(name, make(), *generate_market_scenario(seed))[0]
+                            for seed in range(1, n + 1)])
+        row = {"Model": name, **res.drop(columns="Model").mean().round(2).to_dict()}
+        row["Std_MAE_U"] = round(res["MAE_U (%)"].std(), 2)
+        row["Std_Gio_U_Tren_95"] = round(res["So_Gio_U_Tren_95 (h)"].std(), 2)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+res_df = evaluate(MODELS)
 res_df.to_csv("results/q3_stress_metrics_6groups.csv", index=False)
+print(res_df.T.to_string())
 
-print("\n=== BẢNG TỔNG HỢP 6 NHÓM CHỈ SỐ ĐÁNH GIÁ TRONG STRESS MARKET (CÂU HỎI 3) ===")
-print(res_df.to_string(index=False))
+# Quỹ đạo minh hoạ (một kịch bản, seed 42)
+trajectories_u, trajectories_r = {}, {}
+for name, make in MODELS.items():
+    _, u_arr, rb_arr = run_simulation(name, make(), *generate_market_scenario(42))
+    trajectories_u[name], trajectories_r[name] = u_arr * 100.0, rb_arr
 
 # Lưu file JSON tham số tối ưu cho Smart Contract & IPFS
-best_adaptive = res_df[res_df["Model"].isin(["PID_Controller", "RLS_Adaptive", "RL_RiskAware_QL"])].sort_values(
+best_adaptive = res_df[res_df["Model"].isin(["PID_Controller", "RLS_Adaptive", "QLearning_Sim"])].sort_values(
     ["So_Gio_U_Tren_95 (h)", "MAE_U (%)", "Max_Rate_Jump (%)"]
 ).iloc[0]
 
 optimal_params = {
-    "selected_model": best_adaptive["Model"],
+    "selected_model": "PID/RLS (tương đương, p=0.75 trên 100 kịch bản)",
     "target_utilization_pct": 80,
     "pid_params": {"kp": 2.20, "ki": 0.22, "kd": 5.50, "base_rate_bps": 600, "max_step_bps": 600},
     "rls_params": {"forgetting_factor": 0.92, "smooth_gamma": 0.06},
-    "stress_benchmark_summary": best_adaptive.to_dict()
+    "stress_benchmark_summary": {
+        "PID_Controller": res_df[res_df["Model"] == "PID_Controller"].iloc[0].to_dict(),
+        "RLS_Adaptive": res_df[res_df["Model"] == "RLS_Adaptive"].iloc[0].to_dict(),
+    },
 }
 with open("results/q3_optimal_params.json", "w", encoding="utf-8") as f:
     json.dump(optimal_params, f, indent=2, ensure_ascii=False)
@@ -358,7 +381,8 @@ plot_models = [
     ("Morpho_AdaptiveCurve", "-.", 1.7, "#3498db"),
     ("PID_Controller", "-", 2.2, "#2ecc71"),
     ("RLS_Adaptive", "-", 2.0, "#9b59b6"),
-    ("RL_RiskAware_QL", "-", 2.0, "#e74c3c"),
+    ("QLearning_Sim", "-", 2.0, "#e74c3c"),
+    ("Morpho_target80", "--", 1.4, "#1abc9c"),
 ]
 
 fig, axes = plt.subplots(2, 1, figsize=(11.5, 7.8), sharex=True)
@@ -376,23 +400,23 @@ axes[0].axhline(80, color="green", linestyle=":", linewidth=1.4, label="U* = 80%
 axes[0].axhline(95, color="black", linestyle="-.", linewidth=1.2, label="Ngưỡng rủi ro 95%")
 axes[0].set_ylabel("Utilization (%)")
 axes[0].set_title("So sánh đường cong cố định vs Mô hình thích nghi trong Stress Market & Regime Shift (720 giờ)")
-axes[0].legend(ncol=3, fontsize=8, loc="upper left")
+axes[0].legend(ncol=5, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.02))
 
 axes[1].set_ylabel("Borrow Rate (% / năm)")
 axes[1].set_xlabel("Thời gian mô phỏng (Giờ)")
-axes[1].legend(ncol=3, fontsize=8, loc="upper left")
+axes[1].legend(ncol=2, fontsize=8, loc="upper left")
 plt.tight_layout()
 plt.savefig("results/q3_stress_trajectories.png", dpi=200)
 plt.close()
 
-fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.2))
+fig, axes = plt.subplots(2, 2, figsize=(13, 8))
 metrics_plot = [
     ("MAE_U (%)", "Sai số bám mục tiêu MAE (Thấp hơn = Tốt hơn)"),
     ("Gio_Ngoai_Muc_Tieu (h)", "Số giờ ngoài vùng mục tiêu [75%, 85%] (Thấp hơn = Tốt hơn)"),
     ("So_Gio_U_Tren_95 (h)", "Số giờ rủi ro thanh khoản U > 95% (Thấp hơn = Tốt hơn)"),
     ("Max_Rate_Jump (%)", "Bước nhảy lãi suất tối đa (Thấp hơn = Ổn định hơn)")
 ]
-colors = ["#7f8c8d", "#e67e22", "#95a5a6", "#3498db", "#2ecc71", "#9b59b6", "#e74c3c"]
+colors = ["#7f8c8d", "#e67e22", "#95a5a6", "#3498db", "#1abc9c", "#2ecc71", "#9b59b6", "#e74c3c"]
 for ax, (col, title) in zip(axes.flat, metrics_plot):
     ax.barh(res_df["Model"], res_df[col], color=colors)
     ax.set_title(title, fontsize=10)

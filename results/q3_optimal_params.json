@@ -1,5 +1,5 @@
 {
-  "selected_model": "RLS_Adaptive",
+  "selected_model": "PID/RLS (tương đương, p=0.75 trên 100 kịch bản)",
   "target_utilization_pct": 80,
   "pid_params": {
     "kp": 2.2,
@@ -13,21 +13,45 @@
     "smooth_gamma": 0.06
   },
   "stress_benchmark_summary": {
-    "Model": "RLS_Adaptive",
-    "MAE_U (%)": 1.38,
-    "RMSE_U (%)": 3.58,
-    "Gio_Ngoai_Muc_Tieu (h)": 38,
-    "Avail_Liq_Mean (M$)": 15.43,
-    "So_Gio_U_Tren_95 (h)": 9,
-    "Withdrawal_Shortage (M$)": 0.0,
-    "Borrow_Rate_Mean (%)": 11.51,
-    "Borrow_Rate_Vol (%)": 11.85,
-    "Borrow_Rate_Max (%)": 95.0,
-    "Max_Rate_Jump (%)": 6.5,
-    "Recovery_After_Shock_Avg (h)": 2.5,
-    "Capital_Efficiency (%)": 79.86,
-    "Protocol_Revenue (k$)": 56.95,
-    "Supplier_Yield (%)": 8.38,
-    "Borrower_Cost (%)": 11.51
+    "PID_Controller": {
+      "Model": "PID_Controller",
+      "MAE_U (%)": 1.2,
+      "RMSE_U (%)": 2.65,
+      "Gio_Ngoai_Muc_Tieu (h)": 46.76,
+      "Avail_Liq_Mean (M$)": 15.9,
+      "So_Gio_U_Tren_95 (h)": 5.23,
+      "Withdrawal_Shortage (M$)": 0.0,
+      "Borrow_Rate_Mean (%)": 11.28,
+      "Borrow_Rate_Vol (%)": 10.34,
+      "Borrow_Rate_Max (%)": 75.71,
+      "Max_Rate_Jump (%)": 6.0,
+      "Recovery_After_Shock_Avg (h)": 1.53,
+      "Capital_Efficiency (%)": 80.02,
+      "Protocol_Revenue (k$)": 58.2,
+      "Supplier_Yield (%)": 8.25,
+      "Borrower_Cost (%)": 11.28,
+      "Std_MAE_U": 0.14,
+      "Std_Gio_U_Tren_95": 4.12
+    },
+    "RLS_Adaptive": {
+      "Model": "RLS_Adaptive",
+      "MAE_U (%)": 1.2,
+      "RMSE_U (%)": 2.89,
+      "Gio_Ngoai_Muc_Tieu (h)": 30.29,
+      "Avail_Liq_Mean (M$)": 15.9,
+      "So_Gio_U_Tren_95 (h)": 5.08,
+      "Withdrawal_Shortage (M$)": 0.0,
+      "Borrow_Rate_Mean (%)": 11.28,
+      "Borrow_Rate_Vol (%)": 10.73,
+      "Borrow_Rate_Max (%)": 83.42,
+      "Max_Rate_Jump (%)": 6.5,
+      "Recovery_After_Shock_Avg (h)": 0.94,
+      "Capital_Efficiency (%)": 79.69,
+      "Protocol_Revenue (k$)": 56.65,
+      "Supplier_Yield (%)": 8.14,
+      "Borrower_Cost (%)": 11.28,
+      "Std_MAE_U": 0.29,
+      "Std_Gio_U_Tren_95": 4.19
+    }
   }
 }
